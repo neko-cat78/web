@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AndroNux - Android, Linux, Tech & Finance Blog</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --primary:#6750A4;--on-primary:#fff;--primary-container:#EADDFF;--on-primary-container:#21005D;
+      --secondary:#625B71;--on-secondary:#fff;--secondary-container:#E8DEF8;--on-secondary-container:#1D192B;
+      --tertiary:#7D5260;--surface:#FFFBFE;--on-surface:#1C1B1F;--surface-variant:#E7E0EC;
+      --on-surface-variant:#49454F;--outline:#79747E;--outline-variant:#CAC4D0;
+      --elevation1:0 1px 3px 1px rgba(0,0,0,0.15),0 1px 2px 0 rgba(0,0,0,0.3);
+      --elevation2:0 2px 6px 2px rgba(0,0,0,0.15),0 1px 2px 0 rgba(0,0,0,0.3);
+      --elevation3:0 4px 8px 3px rgba(0,0,0,0.15),0 1px 3px 0 rgba(0,0,0,0.3);
+      --radius:16px;--radius-sm:12px;--transition:0.3s cubic-bezier(0.4,0,0.2,1)
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#F5F0FF;color:var(--on-surface);min-height:100vh}
+    ::-webkit-scrollbar{width:8px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--outline-variant);border-radius:4px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--outline)}
+    header{
+      background:linear-gradient(135deg,#6750A4 0%,#7D5260 50%,#B69DF8 100%);
+      color:#fff;padding:80px 24px 48px;text-align:center;position:relative;overflow:hidden
+    }
+    header::before{
+      content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+      background:radial-gradient(circle at 30% 50%,rgba(255,255,255,0.08) 0%,transparent 50%),
+                 radial-gradient(circle at 70% 50%,rgba(255,255,255,0.05) 0%,transparent 50%);
+      animation:headerFloat 12s ease-in-out infinite
+    }
+    @keyframes headerFloat{0%,100%{transform:translate(0,0) rotate(0deg)}33%{transform:translate(20px,-20px) rotate(1deg)}66%{transform:translate(-20px,10px) rotate(-1deg)}}
+    header h1{
+      font-size:clamp(2.2rem,6vw,3.5rem);font-weight:700;position:relative;
+      text-shadow:0 2px 10px rgba(0,0,0,0.2);letter-spacing:-1px;animation:fadeInDown 0.8s ease
+    }
+    header p{font-size:clamp(1rem,2vw,1.2rem);opacity:0.9;margin-top:8px;position:relative;animation:fadeInUp 0.8s ease 0.2s both}
+    @keyframes fadeInDown{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    .search-wrapper{
+      max-width:560px;margin:28px auto 0;position:relative;animation:fadeInUp 0.8s ease 0.4s both
+    }
+    .search-wrapper input{
+      width:100%;padding:16px 20px 16px 52px;border:none;border-radius:40px;
+      font-size:1rem;background:rgba(255,255,255,0.95);color:var(--on-surface);
+      box-shadow:0 4px 20px rgba(0,0,0,0.15);outline:none;transition:var(--transition)
+    }
+    .search-wrapper input:focus{box-shadow:0 6px 30px rgba(0,0,0,0.25);transform:scale(1.02)}
+    .search-wrapper input::placeholder{color:var(--on-surface-variant)}
+    .search-icon{
+      position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:1.2rem;
+      color:var(--on-surface-variant);pointer-events:none
+    }
+    .ad-banner{padding:20px 16px;background:var(--surface);margin:0}
+    .container{max-width:1200px;margin:0 auto;padding:24px 16px}
+    .section-header{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      gap:16px;margin-bottom:28px;animation:fadeInUp 0.8s ease
+    }
+    .section-header h2{font-size:1.5rem;font-weight:600;color:var(--on-surface)}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter-btn{
+      padding:8px 20px;border:1px solid var(--outline-variant);border-radius:40px;
+      background:var(--surface);color:var(--on-surface-variant);cursor:pointer;
+      font-size:0.9rem;font-weight:500;transition:var(--transition);font-family:inherit
+    }
+    .filter-btn:hover{background:var(--surface-variant)}
+    .filter-btn.active{
+      background:var(--primary);color:var(--on-primary);border-color:var(--primary);
+      box-shadow:0 2px 8px rgba(103,80,164,0.3)
+    }
+    .filter-btn span{font-size:0.8rem;opacity:0.7}
+    .filter-btn.active span{opacity:0.9}
+    .blog-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+      gap:20px;margin-bottom:32px
+    }
+    @keyframes cardAppear{from{opacity:0;transform:translateY(30px) scale(0.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .post-card{
+      background:var(--surface);border-radius:var(--radius);overflow:hidden;
+      box-shadow:var(--elevation1);transition:transform var(--transition),box-shadow var(--transition);
+      cursor:default;opacity:0;animation:cardAppear 0.5s ease forwards
+    }
+    .post-card:hover{transform:translateY(-6px);box-shadow:var(--elevation3)}
+    .card-image{
+      height:160px;position:relative;overflow:hidden;
+      display:flex;align-items:center;justify-content:center;font-size:2.5rem
+    }
+    .card-image.tech{background:linear-gradient(135deg,#6750A4,#7D5260)}
+    .card-image.finance{background:linear-gradient(135deg,#006D40,#004D30)}
+    .card-category{
+      position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:40px;
+      font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px
+    }
+    .card-category.tech{background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(4px)}
+    .card-category.finance{background:rgba(255,255,255,0.2);color:#fff;backdrop-filter:blur(4px)}
+    .card-body{padding:16px 20px 20px}
+    .card-title{
+      font-size:1.05rem;font-weight:600;margin-bottom:8px;color:var(--on-surface);
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+    }
+    .card-desc{
+      font-size:0.88rem;color:var(--on-surface-variant);line-height:1.5;
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      margin-bottom:14px
+    }
+    .card-link{
+      display:inline-flex;align-items:center;gap:6px;color:var(--primary);
+      text-decoration:none;font-weight:500;font-size:0.9rem;transition:gap var(--transition)
+    }
+    .card-link:hover{gap:12px}
+    .no-results{text-align:center;padding:60px 20px;color:var(--on-surface-variant);grid-column:1/-1}
+    .no-results h3{font-size:1.3rem;margin-bottom:8px;color:var(--on-surface)}
+    footer{
+      background:var(--primary);color:#fff;text-align:center;padding:40px 16px 24px
+    }
+    footer p{opacity:0.8;font-size:0.88rem;margin-top:16px}
+    footer a{color:#fff;text-decoration:none;opacity:0.8;transition:opacity var(--transition)}
+    footer a:hover{opacity:1}
+    .footer-links{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+    .footer-links a{font-size:0.9rem}
+    @media(max-width:768px){
+      header{padding:56px 16px 36px}
+      .blog-grid{grid-template-columns:1fr}
+      .section-header{flex-direction:column;align-items:flex-start}
+    }
+    @media(max-width:480px){
+      .blog-grid{gap:14px}
+      .card-body{padding:14px 16px 18px}
+      .filters{gap:6px}
+      .filter-btn{padding:6px 14px;font-size:0.82rem}
+    }
+    .post-count{color:var(--on-surface-variant);font-size:0.9rem;margin-bottom:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AndroNux</h1>
+    <p>Exploring Android, Linux, Technology &amp; Finance</p>
+    <div class="search-wrapper">
+      <span class="search-icon">&#x1F50D;</span>
+      <input type="text" id="searchInput" placeholder="Search 100+ articles..." autocomplete="off">
+    </div>
+  </header>
+
+  <div class="ad-banner">
+    <!-- BEGIN AADS AD UNIT 2438703 -->
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+      <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                        style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2438703 -->
+  </div>
+
+  <div class="ad-banner">
+    <!-- BEGIN AADS AD UNIT 2438703 -->
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+      <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                        style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2438703 -->
+  </div>
+
+  <div class="ad-banner">
+    <!-- BEGIN AADS AD UNIT 2438703 -->
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+      <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                        style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2438703 -->
+  </div>
+
+  <div class="ad-banner">
+    <!-- BEGIN AADS AD UNIT 2438703 -->
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+      <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                        style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2438703 -->
+  </div>
+
+  <main>
+    <div class="container">
+      <div class="ad-banner" style="background:transparent;padding:12px 0">
+        <!-- BEGIN AADS AD UNIT 2438703 -->
+        <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+          <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+        <!-- END AADS AD UNIT 2438703 -->
+      </div>
+      <div class="section-header">
+        <div>
+          <h2>Latest Articles</h2>
+          <div class="post-count" id="postCount">Showing 100 articles</div>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All <span>(100)</span></button>
+          <button class="filter-btn" data-filter="tech">Tech <span>(30)</span></button>
+          <button class="filter-btn" data-filter="finance">Finance <span>(70)</span></button>
+        </div>
+      </div>
+      <div class="ad-banner" style="background:transparent;padding:12px 0">
+        <!-- BEGIN AADS AD UNIT 2438703 -->
+        <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+          <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+        <!-- END AADS AD UNIT 2438703 -->
+      </div>
+      <div class="blog-grid" id="blogGrid"></div>
+      <div class="ad-banner" style="background:transparent;padding:12px 0">
+        <!-- BEGIN AADS AD UNIT 2438703 -->
+        <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+          <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+        <!-- END AADS AD UNIT 2438703 -->
+      </div>
+    </div>
+  </main>
+
+  <div class="ad-banner">
+    <!-- BEGIN AADS AD UNIT 2438703 -->
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+      <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                        style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    <!-- END AADS AD UNIT 2438703 -->
+  </div>
+
+  <footer>
+    <div class="ad-banner" style="background:transparent;padding:12px 0">
+      <!-- BEGIN AADS AD UNIT 2438703 -->
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                          style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2438703 -->
+    </div>
+    <div class="footer-links">
+      <a href="#">Home</a>
+      <a href="#">About</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="ad-banner" style="background:transparent;padding:12px 0">
+      <!-- BEGIN AADS AD UNIT 2438703 -->
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                          style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2438703 -->
+    </div>
+    <div class="ad-banner" style="background:transparent;padding:12px 0">
+      <!-- BEGIN AADS AD UNIT 2438703 -->
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                          style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2438703 -->
+    </div>
+    <div class="ad-banner" style="background:transparent;padding:12px 0">
+      <!-- BEGIN AADS AD UNIT 2438703 -->
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                          style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2438703 -->
+    </div>
+    <div class="ad-banner" style="background:transparent;padding:12px 0">
+      <!-- BEGIN AADS AD UNIT 2438703 -->
+      <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2438703' src='//acceptable.a-ads.com/2438703/?size=Adaptive'
+                          style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+      </div>
+      <!-- END AADS AD UNIT 2438703 -->
+    </div>
+    <p>&copy; 2026 AndroNux. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const POSTS = [[1,"Getting Started with Android Development","A complete beginner's guide to building Android applications using Android Studio and Kotlin.","tech"],[2,"Linux File System Explained","Understanding the Linux directory structure from root to home, including key system directories.","tech"],[3,"Best Linux Distros for Beginners in 2026","Comparing Ubuntu, Linux Mint, Pop!_OS, and Zorin OS for newcomers to Linux.","tech"],[4,"Custom Android ROMs: Complete Guide","Everything you need to know about flashing custom ROMs on your Android device.","tech"],[5,"LineageOS: The King of Custom ROMs","An in-depth look at the most popular Android custom ROM and its extensive features.","tech"],[6,"One UI 7: Samsung's Android Skin Review","Exploring the features and improvements in Samsung's latest One UI interface.","tech"],[7,"MIUI 16: Xiaomi's Android Experience","What's new in Xiaomi's custom Android skin and how it compares to stock Android.","tech"],[8,"ColorOS 15: Oppo's Android Skin","A detailed analysis of Oppo's ColorOS features, performance, and design language.","tech"],[9,"Arch Linux: The DIY Distribution","A comprehensive guide to installing and using the Arch Linux distribution.","tech"],[10,"Ubuntu 24.04 LTS: What's New","Reviewing the latest Ubuntu long-term support release and its new features.","tech"],[11,"Linux Command Line Basics","Essential terminal commands every Linux user should know for navigation and file management.","tech"],[12,"AI in Android: Machine Learning on Mobile","How artificial intelligence and machine learning are transforming the Android experience.","tech"],[13,"Kali Linux: Ethical Hacking Distro","Introduction to penetration testing and security auditing with Kali Linux tools.","tech"],[14,"Android Security Tips and Best Practices","How to keep your Android device secure from malware, phishing, and other threats.","tech"],[15,"Linux vs Windows: Which OS is Best?","A comprehensive comparison of Linux and Windows for different use cases and users.","tech"],[16,"Best Android Productivity Apps 2026","Top applications to boost your productivity on Android devices this year.","tech"],[17,"Docker on Linux: Containerization Guide","Getting started with Docker containers for application deployment and management.","tech"],[18,"Fedora Linux: Features and Review","What makes Fedora a cutting-edge Linux distribution for developers and enthusiasts.","tech"],[19,"Android 15 Features: Complete Overview","Everything new in Android 15 from privacy enhancements to performance improvements.","tech"],[20,"Linux Package Managers: APT, YUM, Pacman","Understanding package management across different Linux distributions.","tech"],[21,"Pixel Experience ROM: Pure Android","Review of the Pixel Experience custom ROM that brings Pixel features to all devices.","tech"],[22,"Linux Server Administration Basics","Managing Linux servers for beginners including user management and security.","tech"],[23,"Best Android Camera Apps","Top camera applications that enhance your Android photography experience.","tech"],[24,"Linux Networking Commands Guide","Essential commands for network troubleshooting and configuration on Linux.","tech"],[25,"F-Droid: Open Source Android Apps","Exploring the world of free and open source Android applications through F-Droid.","tech"],[26,"Linux Gaming: Steam Proton and Wine","How to play Windows games on Linux using compatibility layers and Proton.","tech"],[27,"Debian Linux: The Universal OS","Why Debian remains one of the most stable and reliable Linux distributions available.","tech"],[28,"Android Battery Optimization Tips","Extend your Android device's battery life with these proven optimization techniques.","tech"],[29,"Linux Text Editors: Vim, Emacs, VS Code","Comparing the most popular text editors available on Linux platforms.","tech"],[30,"Termux: Linux Terminal on Android","Running a full Linux environment on your Android device with the Termux app.","tech"],[31,"Introduction to Stock Trading","Getting started with stock market trading for complete beginners.","finance"],[32,"Cryptocurrency Trading Complete Guide","Everything you need to know about trading cryptocurrencies safely and profitably.","finance"],[33,"Bitcoin: The Original Cryptocurrency","Understanding Bitcoin's technology, history, and long-term investment potential.","finance"],[34,"Ethereum and Smart Contracts","How Ethereum revolutionized blockchain technology with smart contract functionality.","finance"],[35,"Day Trading Strategies for Beginners","Proven day trading strategies to start your journey in active trading.","finance"],[36,"Technical Analysis: Chart Patterns","Learning to read and interpret stock and crypto price charts effectively.","finance"],[37,"Fundamental Analysis for Stocks","Evaluating company financials to make informed long-term investment decisions.","finance"],[38,"Risk Management in Trading","Protecting your trading capital with proper risk management techniques and position sizing.","finance"],[39,"DeFi: Decentralized Finance Explained","The future of finance built on blockchain technology without intermediaries.","finance"],[40,"NFTs: Digital Assets and Collectibles","Understanding the NFT market and the concept of digital ownership on blockchain.","finance"],[41,"Forex Trading for Beginners","Introduction to the foreign exchange currency trading market and its mechanics.","finance"],[42,"Options Trading: Strategies and Risks","Advanced options trading strategies and how to assess the associated risks.","finance"],[43,"Candlestick Patterns Complete Guide","Mastering candlestick chart patterns for better trading decisions and market analysis.","finance"],[44,"Moving Averages in Technical Analysis","Using moving average indicators to identify market trends and generate trading signals.","finance"],[45,"RSI and MACD Trading Indicators","Understanding momentum indicators for precise entry and exit signals in trading.","finance"],[46,"Portfolio Diversification Strategies","Building a balanced investment portfolio across different asset classes and sectors.","finance"],[47,"Dollar-Cost Averaging Strategy","The simple but effective investment strategy for building long-term wealth consistently.","finance"],[48,"Value Investing: Warren Buffett Way","Warren Buffett's value investing principles and how to apply them to your portfolio.","finance"],[49,"Growth Investing Strategies","Identifying high-growth companies for potentially above-average investment returns.","finance"],[50,"Dividend Investing for Passive Income","Building a steady income stream through carefully selected dividend-paying stocks.","finance"],[51,"REITs: Real Estate Investment Trusts","Investing in real estate without buying physical property through REITs.","finance"],[52,"Bonds: Fixed Income Investing","Understanding government and corporate bond markets for stable returns.","finance"],[53,"ETFs vs Mutual Funds Comparison","Comparing exchange-traded funds and mutual funds for different investment goals.","finance"],[54,"Retirement Planning with 401k and IRA","Planning for financial independence in retirement using tax-advantaged accounts.","finance"],[55,"Tax-Loss Harvesting Strategies","Minimizing tax liability through strategic loss harvesting in your investment portfolio.","finance"],[56,"Swing Trading: Capturing Market Swings","Medium-term trading strategies for capturing market movements over days to weeks.","finance"],[57,"Scalping: Fast Trading Strategy","High-frequency trading techniques for capturing small price movements for quick profits.","finance"],[58,"Algorithmic Trading with Python","Building automated trading bots using Python programming and technical indicators.","finance"],[59,"Trading Psychology: Master Emotions","The mental game of trading and overcoming psychological biases that hurt performance.","finance"],[60,"Stop Loss and Take Profit Strategies","Setting effective exit points to protect your trades and lock in profits.","finance"],[61,"Leverage and Margin Trading Risks","Understanding the risks and rewards of leveraged trading in financial markets.","finance"],[62,"Short Selling: Betting Against Market","How short selling works and strategies for profiting from declining markets.","finance"],[63,"Market Making Strategies Explained","How market makers provide liquidity and earn profits from the bid-ask spread.","finance"],[64,"Order Types: Market, Limit, Stop Loss","Different order types in trading and when to use each one effectively.","finance"],[65,"Crypto Wallets: Hot vs Cold Storage","Securing your cryptocurrency with proper wallet storage solutions and best practices.","finance"],[66,"Blockchain Technology Beyond Crypto","Real-world applications of blockchain technology across various industries.","finance"],[67,"Altcoins: Beyond Bitcoin and Ethereum","Exploring alternative cryptocurrencies with unique features and investment potential.","finance"],[68,"Solana: High-Speed Blockchain","What makes Solana one of the fastest blockchain platforms for decentralized applications.","finance"],[69,"Cardano: Academic Blockchain","Research-driven blockchain development approach and Cardano's unique features.","finance"],[70,"Polkadot: Interoperability Protocol","How Polkadot enables different blockchain networks to communicate and share data.","finance"],[71,"Chainlink and Oracle Networks","Bridging blockchain smart contracts with real-world data through decentralized oracles.","finance"],[72,"Stablecoins: USDT, USDC, DAI","Understanding stablecoins and their critical role in cryptocurrency markets and DeFi.","finance"],[73,"Yield Farming in DeFi","Earning passive income through decentralized finance yield optimization strategies.","finance"],[74,"Liquidity Pools and AMMs Explained","How automated market makers and liquidity pools power decentralized exchanges.","finance"],[75,"DAOs: Decentralized Organizations","Community-run organizations governed by smart contracts and token-based voting.","finance"],[76,"Web3: The Future Internet","Decentralized web technologies and their potential to reshape the internet as we know it.","finance"],[77,"Tokenomics: Token Value Analysis","Evaluating cryptocurrency tokens through supply mechanics, utility, and incentive structures.","finance"],[78,"Crypto Fundraising: ICO, IEO, IDO","Different models of cryptocurrency fundraising and how they work.","finance"],[79,"Crypto Regulations Worldwide","Global regulatory landscape for cryptocurrencies and how it affects traders and investors.","finance"],[80,"Crypto Tax Implications Guide","Understanding tax obligations for cryptocurrency transactions and reporting requirements.","finance"],[81,"Bull Market vs Bear Market","Identifying and trading in different market conditions and sentiment cycles.","finance"],[82,"Market Cycles in Cryptocurrency","The four phases of crypto market cycles and how to navigate each one successfully.","finance"],[83,"Fundamental Analysis for Crypto","Evaluating cryptocurrency projects for long-term investment using fundamental metrics.","finance"],[84,"On-Chain Analysis Tools","Using blockchain data metrics and on-chain analysis for better trading decisions.","finance"],[85,"Trading Bots: Automation in Crypto","Building and deploying automated crypto trading bots for 24/7 market participation.","finance"],[86,"Cryptocurrency Mining Explained","The process of mining cryptocurrencies and how it secures blockchain networks.","finance"],[87,"Proof of Work vs Proof of Stake","Comparing major blockchain consensus mechanisms and their environmental impact.","finance"],[88,"Layer 2 Solutions: Scaling Ethereum","Layer 2 scaling technologies that improve Ethereum's throughput and reduce fees.","finance"],[89,"Cross-Chain Bridges Explained","Moving assets seamlessly between different blockchain networks using cross-chain bridges.","finance"],[90,"Metaverse: Virtual Economies","Economic opportunities and digital assets in the growing metaverse ecosystem.","finance"],[91,"Crypto Security Best Practices","Essential security measures for protecting your cryptocurrency assets from theft.","finance"],[92,"Avoiding Crypto Scams","Common cryptocurrency scams and proven strategies to protect yourself from fraud.","finance"],[93,"Privacy Coins: Monero and Zcash","Anonymous cryptocurrency transaction technologies that protect user privacy.","finance"],[94,"Enterprise Blockchain Solutions","How businesses and corporations are adopting blockchain technology for operations.","finance"],[95,"CBDCs: Central Bank Digital Currencies","Government-issued digital currencies and their potential impact on the financial system.","finance"],[96,"Smart Contract Security Audits","Ensuring blockchain smart contract code safety through professional security audits.","finance"],[97,"DeFi Insurance Protocols","Protecting your DeFi investments with decentralized insurance coverage options.","finance"],[98,"NFT Utility Beyond Digital Art","Practical applications of NFTs beyond collectibles and digital artwork.","finance"],[99,"Crypto Derivatives Trading","Futures, options, and perpetual contracts in the cryptocurrency derivatives market.","finance"],[100,"Financial Independence Through Crypto","Building long-term wealth with strategic cryptocurrency investment and portfolio management.","finance"]].map(p => ({id:p[0], title:p[1], description:p[2], category:p[3]}));
+    
+    const grid = document.getElementById('blogGrid');
+    const searchInput = document.getElementById('searchInput');
+    const postCount = document.getElementById('postCount');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    const adBlock = '<!-- BEGIN AADS AD UNIT 2438703 --><div id="frame" style="width:100%;margin:auto;position:relative;z-index:99998;"><iframe data-aa="2438703" src="//acceptable.a-ads.com/2438703/?size=Adaptive" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe></div><!-- END AADS AD UNIT 2438703 -->';
+
+    function getCardHTML(post) {
+      const isTech = post.category === 'tech';
+      const icon = isTech ? '&#9881;' : '&#36;';
+      const imgClass = isTech ? 'tech' : 'finance';
+      return `<article class="post-card" data-category="${post.category}" data-id="${post.id}">
+        <div class="card-image ${imgClass}">${icon}
+          <span class="card-category ${imgClass}">${isTech ? 'Tech' : 'Finance'}</span>
+        </div>
+        <div class="card-body">
+          <h3 class="card-title">${post.title}</h3>
+          <p class="card-desc">${post.description}</p>
+          <a href="pages/post-${post.id}.html" class="card-link">Read More &rarr;</a>
+        </div>
+      </article>`;
+    }
+
+    function injectAds(html, interval) {
+      var parts = [];
+      var items = html.split('</div>');
+      for (var i = 0; i < items.length; i++) {
+        parts.push(items[i] + '</div>');
+        if ((i + 1) % interval === 0 && i < items.length - 1) {
+          parts.push('<div class="ad-banner" style="background:transparent;padding:12px 0;grid-column:1/-1">' + adBlock + '</div>');
+        }
+      }
+      return parts.join('');
+    }
+
+    function renderPosts() {
+      const filtered = POSTS.filter(p => {
+        const matchFilter = currentFilter === 'all' || p.category === currentFilter;
+        const matchSearch = !currentSearch || 
+          p.title.toLowerCase().includes(currentSearch) || 
+          p.description.toLowerCase().includes(currentSearch);
+        return matchFilter && matchSearch;
+      });
+      
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="no-results"><h3>No articles found</h3><p>Try adjusting your search or filter to find what you're looking for.</p></div>`;
+        postCount.textContent = 'No articles found';
+        return;
+      }
+      
+      var cardsHtml = filtered.map((post, i) => `<div style="animation-delay:${i * 0.03}s">${getCardHTML(post)}</div>`).join('');
+      grid.innerHTML = injectAds(cardsHtml, 4);
+      postCount.textContent = `Showing ${filtered.length} article${filtered.length > 1 ? 's' : ''}`;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      renderPosts();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderPosts();
+      });
+    });
+
+    renderPosts();
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.animationPlayState = 'running';
+          }
+        });
+      }, {threshold: 0.1});
+      
+      document.querySelectorAll('.post-card').forEach(card => {
+        observer.observe(card);
+      });
+    }
+
+    (function(){setTimeout(function(){var p=document.createElement('div');p.id='adPopup';p.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:999999;display:flex;align-items:center;justify-content:center;';
+    p.innerHTML='<div style="background:#fff;padding:30px;border-radius:16px;max-width:400px;width:90%;text-align:center;position:relative;box-shadow:0 10px 40px rgba(0,0,0,0.3);">'+
+    '<button onclick="this.parentElement.parentElement.remove()" style="position:absolute;top:8px;right:12px;border:none;background:none;font-size:28px;cursor:pointer;color:#666;">&times;</button>'+
+    '<h3 style="margin-bottom:8px;color:#1C1B1F;">Support AndroNux</h3>'+
+    '<p style="color:#666;font-size:0.85rem;margin-bottom:16px;">Please support us by visiting our sponsors</p>'+
+    '<!-- BEGIN AADS AD UNIT 2438703 --><div id="frame" style="width:100%;margin:auto;position:relative;z-index:99998;"><iframe data-aa="2438703" src="//acceptable.a-ads.com/2438703/?size=Adaptive" style="border:0;padding:0;width:70%;height:auto;overflow:hidden;display:block;margin:auto"></iframe></div><!-- END AADS AD UNIT 2438703 -->'+
+    '</div>';document.body.appendChild(p)},3000)})();
+  </script>
+</body>
+</html>
